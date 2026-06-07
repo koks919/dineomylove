@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>For Dineo — From Koketso, With Everything I Have</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Marcellus&family=Crimson+Pro:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream: #fdf6ee;
+      --petal: #f5e6d8;
+      --rose: #c97d6b;
+      --blush: #e8b4a0;
+      --deep: #3a2218;
+      --gold: #c9a96e;
+      --gold-light: #e8d4a8;
+      --sage: #7a9e7e;
+      --text: #4a2f22;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--text);
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ── FLOATING PETALS ── */
+    .petals-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .petal {
+      position: absolute; top: -40px;
+      width: 12px; height: 18px;
+      background: radial-gradient(ellipse at 30% 40%, #f9cfc4, #e8a090 70%);
+      border-radius: 50% 0 50% 0;
+      opacity: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-40px) rotate(0deg) translateX(0); opacity: 0; }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.4; }
+      100% { transform: translateY(110vh) rotate(720deg) translateX(60px); opacity: 0; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 60px 24px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #fdf6ee 0%, #f9ede0 50%, #f5e2ce 100%);
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 80% 20%, rgba(201,125,107,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 400px 300px at 10% 80%, rgba(122,158,126,0.07) 0%, transparent 60%);
+    }
+    .hero-ornament {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; letter-spacing: 0.4em;
+      color: var(--gold); text-transform: uppercase;
+      margin-bottom: 28px;
+      opacity: 0; animation: fadeUp 1s 0.3s forwards;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 10vw, 7.5rem);
+      font-weight: 300; line-height: 1.0;
+      color: var(--deep); letter-spacing: -0.02em;
+      opacity: 0; animation: fadeUp 1.2s 0.6s forwards;
+    }
+    .hero h1 em {
+      font-style: italic; color: var(--rose);
+      display: block;
+    }
+    .hero-subtitle {
+      font-family: 'Crimson Pro', serif;
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      font-style: italic; color: var(--rose);
+      margin-top: 24px; letter-spacing: 0.05em;
+      opacity: 0; animation: fadeUp 1s 1s forwards;
+    }
+    .scroll-hint {
+      position: absolute; bottom: 36px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0; animation: fadeUp 1s 1.6s forwards;
+      color: var(--blush); font-size: 0.85rem; letter-spacing: 0.2em;
+    }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--blush), transparent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+    /* ── PHOTO SECTION ── */
+    .photo-section {
+      position: relative; z-index: 1;
+      padding: 80px 24px;
+      background: linear-gradient(180deg, #f5e2ce 0%, var(--cream) 100%);
+      display: flex; flex-direction: column; align-items: center; gap: 48px;
+    }
+    .photo-frame {
+      position: relative;
+      width: min(380px, 88vw);
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.9s, transform 0.9s;
+    }
+    .photo-frame.visible { opacity: 1; transform: translateY(0); }
+    .photo-frame::before {
+      content: '';
+      position: absolute; inset: -12px;
+      border: 1px solid var(--gold-light);
+      border-radius: 2px; z-index: -1;
+    }
+    .photo-frame::after {
+      content: '';
+      position: absolute; inset: -6px;
+      border: 1px solid rgba(201,169,110,0.3);
+      border-radius: 1px; z-index: -1;
+    }
+    .photo-frame img {
+      width: 100%; display: block;
+      border-radius: 2px;
+      filter: sepia(8%) saturate(1.05);
+    }
+    .photo-caption {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; font-size: 1.1rem;
+      color: var(--rose); text-align: center;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex; align-items: center; gap: 16px;
+      width: min(500px, 80vw); margin: 0 auto;
+    }
+    .divider-line { flex: 1; height: 1px; background: var(--gold-light); }
+    .divider-icon {
+      font-size: 1.2rem; color: var(--gold);
+      animation: heartbeat 1.8s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%,100%{transform:scale(1)} 15%{transform:scale(1.25)} 30%{transform:scale(1)}
+    }
+
+    /* ── SECTION BASE ── */
+    section {
+      position: relative; z-index: 1;
+      padding: 80px 24px; max-width: 780px; margin: 0 auto;
+    }
+    .section-label {
+      font-family: 'Marcellus', serif;
+      font-size: 0.75rem; letter-spacing: 0.45em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 300; line-height: 1.1;
+      color: var(--deep); margin-bottom: 32px;
+    }
+    .section-title em { font-style: italic; color: var(--rose); }
+    p.body {
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      line-height: 1.85; color: var(--text);
+      margin-bottom: 20px;
+    }
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.8s, transform 0.8s;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── QUOTE BLOCK ── */
+    .quote-block {
+      margin: 48px 0; padding: 40px 48px;
+      background: linear-gradient(135deg, rgba(201,125,107,0.06), rgba(232,180,160,0.04));
+      border-left: 2px solid var(--rose);
+      border-radius: 0 8px 8px 0;
+      position: relative;
+    }
+    .quote-block::before {
+      content: '\201C';
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 8rem; line-height: 0.8;
+      color: var(--blush); opacity: 0.4;
+      position: absolute; top: 16px; left: 20px;
+    }
+    .quote-block p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+      font-style: italic; line-height: 1.5;
+      color: var(--deep); position: relative; z-index: 1;
+    }
+    .quote-attr {
+      display: block; margin-top: 12px;
+      font-size: 0.9rem; color: var(--rose);
+      letter-spacing: 0.2em; text-transform: uppercase;
+    }
+
+    /* ── CARDS (Writer motivation) ── */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px; margin-top: 40px;
+    }
+    .card {
+      background: linear-gradient(145deg, #fff9f4, #fdf0e6);
+      border: 1px solid var(--gold-light);
+      border-radius: 4px; padding: 32px 28px;
+      position: relative; overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(58,34,24,0.08); }
+    .card::after {
+      content: ''; position: absolute;
+      bottom: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--rose), var(--gold));
+      transform: scaleX(0); transition: transform 0.3s;
+      transform-origin: left;
+    }
+    .card:hover::after { transform: scaleX(1); }
+    .card-icon { font-size: 2rem; margin-bottom: 16px; }
+    .card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem; font-weight: 600;
+      color: var(--deep); margin-bottom: 10px;
+    }
+    .card p {
+      font-size: 1rem; line-height: 1.7;
+      color: var(--text); opacity: 0.85;
+    }
+
+    /* ── VOWS / PROMISES ── */
+    .promises-section {
+      background: linear-gradient(160deg, #3a2218 0%, #5c3525 100%);
+      padding: 100px 24px; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .promises-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 500px 400px at 50% 50%, rgba(201,125,107,0.12) 0%, transparent 70%);
+    }
+    .promises-section .section-label { color: var(--blush); }
+    .promises-section .section-title { color: var(--cream); }
+    .promises-section .section-title em { color: var(--blush); }
+    .promise-list {
+      list-style: none; max-width: 600px; margin: 0 auto;
+      text-align: left;
+    }
+    .promise-list li {
+      display: flex; align-items: flex-start; gap: 16px;
+      padding: 20px 0; border-bottom: 1px solid rgba(201,169,110,0.15);
+      font-family: 'Crimson Pro', serif;
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      font-style: italic; line-height: 1.7;
+      color: rgba(253,246,238,0.88);
+    }
+    .promise-list li:last-child { border-bottom: none; }
+    .promise-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; color: var(--gold);
+      opacity: 0.6; line-height: 1; flex-shrink: 0;
+      min-width: 36px;
+    }
+
+    /* ── DISTANCE SECTION ── */
+    .distance-section {
+      background: var(--cream);
+      text-align: center;
+    }
+    .distance-visual {
+      display: flex; align-items: center; justify-content: center;
+      gap: 24px; margin: 40px 0; flex-wrap: wrap;
+    }
+    .d-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem; font-weight: 300;
+      color: var(--deep); letter-spacing: 0.05em;
+    }
+    .d-heart { font-size: 2.5rem; animation: heartbeat 1.8s infinite; }
+    .d-line {
+      width: 100px; height: 1px;
+      background: linear-gradient(90deg, var(--rose), var(--gold));
+      position: relative;
+    }
+    .d-line::after {
+      content: '✈';
+      position: absolute; top: -12px; left: 50%;
+      transform: translateX(-50%);
+      color: var(--rose); font-size: 1rem;
+    }
+
+    /* ── SETSWANA SECTION ── */
+    .setswana-section {
+      background: linear-gradient(135deg, #f9ede0, #f5e2ce);
+      border-top: 1px solid var(--gold-light);
+      border-bottom: 1px solid var(--gold-light);
+      text-align: center; padding: 80px 24px;
+    }
+    .setswana-word {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-style: italic; color: var(--rose);
+      letter-spacing: 0.02em; margin-bottom: 12px;
+    }
+    .setswana-meaning {
+      font-size: 1rem; color: var(--text);
+      letter-spacing: 0.2em; text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .setswana-phrases {
+      margin-top: 40px; display: flex;
+      flex-direction: column; gap: 24px;
+    }
+    .stw-phrase {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      font-style: italic; color: var(--deep);
+    }
+    .stw-phrase small {
+      display: block; font-style: normal;
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.85em; color: var(--rose);
+      margin-top: 4px; letter-spacing: 0.1em;
+    }
+
+    /* ── STRESS NOTE ── */
+    .stress-note {
+      background: linear-gradient(135deg, rgba(122,158,126,0.08), rgba(201,125,107,0.05));
+      border: 1px solid rgba(122,158,126,0.3);
+      border-radius: 8px; padding: 40px 36px;
+      margin: 48px 0;
+    }
+    .stress-note h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem; color: var(--sage);
+      margin-bottom: 16px; font-weight: 400;
+    }
+    .stress-note p {
+      font-size: 1.1rem; line-height: 1.8;
+      color: var(--text);
+    }
+
+    /* ── CLOSING ── */
+    .closing-section {
+      padding: 100px 24px; text-align: center;
+      background: linear-gradient(180deg, var(--cream) 0%, #f9ede0 100%);
+    }
+    .closing-signature {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-style: italic; font-weight: 300;
+      color: var(--rose); margin-top: 40px;
+    }
+    .closing-date {
+      font-size: 0.85rem; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--gold);
+      margin-top: 16px; opacity: 0.8;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--deep);
+      padding: 32px 24px; text-align: center;
+      color: rgba(253,246,238,0.4);
+      font-size: 0.85rem; letter-spacing: 0.1em;
+    }
+    footer span { color: var(--blush); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .quote-block { padding: 28px 24px; }
+      .promise-list li { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating petals -->
+<div class="petals-container" id="petals"></div>
+
+<!-- ══════════ HERO ══════════ -->
+<div class="hero">
+  <p class="hero-ornament">A Letter for the One My Heart Found First</p>
+  <h1>
+    For<br>
+    <em>Dineo</em>
+  </h1>
+  <p class="hero-subtitle">Written by Koketso, with every word meaning it.</p>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- ══════════ PHOTO ══════════ -->
+<div class="photo-section">
+  <div class="divider reveal">
+    <div class="divider-line"></div>
+    <div class="divider-icon">♡</div>
+    <div class="divider-line"></div>
+  </div>
+  <div class="photo-frame reveal">
+    <img src="dineo.jpg" alt="Dineo — the woman who made everything make sense" />
+  </div>
+  <p class="photo-caption reveal">Dineo — the woman who made everything make sense.</p>
+  <div class="divider reveal">
+    <div class="divider-line"></div>
+    <div class="divider-icon">♡</div>
+    <div class="divider-line"></div>
+  </div>
+</div>
+
+<!-- ══════════ LETTER SECTION ══════════ -->
+<section>
+  <p class="section-label reveal">The Letter</p>
+  <h2 class="section-title reveal">Is it really <em>happening?</em></h2>
+  <p class="body reveal">
+    Dineo. My love. Yes — it is really happening. 
+    I know we both look at each other sometimes and think, "Wait… is this real? 
+    Is this actually us?" And I want to tell you, with every bone in my body — yes, 
+    it is. It is real. It is us. And it is the most beautiful, unexpected, 
+    completely meant-to-be thing I have ever experienced in my life.
+  </p>
+  <p class="body reveal">
+    We were primary school kids who probably didn't even know what love was yet, 
+    and somehow, the universe held onto this for us. It kept our names in the same 
+    sentence until the timing was finally right. That is not a coincidence. 
+    That is a blessing — and I do not take it lightly. Not even for one second.
+  </p>
+
+  <div class="quote-block reveal">
+    <p>
+      "Some things are just written in the stars before we're even born.
+      You and me, Dineo — we were written."
+      <span class="quote-attr">— Koketso</span>
+    </p>
+  </div>
+
+  <p class="body reveal">
+    I know we have our insecurities. I know the distance does not make it easy. 
+    I know there are days when the miles feel too many and the phone screen 
+    is not enough. But here is what I also know: we communicate like nobody's 
+    business. We talk. We are honest. We choose each other, over and over, 
+    even when it is not easy — and that means more to me than I can say.
+  </p>
+  <p class="body reveal">
+    The insecurities come from a place of caring deeply. They come from not wanting 
+    to lose something this rare. I get it. I feel it too. But Dineo, they do not 
+    own us. Our love owns us — in the best possible way.
+  </p>
+</section>
+
+<!-- ══════════ WRITER SECTION ══════════ -->
+<section>
+  <p class="section-label reveal">To the Writer in You</p>
+  <h2 class="section-title reveal">You write lives, <em>including mine.</em></h2>
+  <p class="body reveal">
+    You write books about your life. And I want you to know that I think 
+    that takes extraordinary courage. Most people are too afraid to even 
+    say how they truly feel out loud — and here you are, putting your whole 
+    truth onto pages for the world to read. That is not small. That is immense.
+  </p>
+  <p class="body reveal">
+    Your stories matter. Your voice matters. Every chapter you write is a gift 
+    you give the world — someone out there will read your words and feel less alone.
+    Someone will see themselves in your story and breathe again. 
+    Do not ever let anyone — including yourself — make you doubt that.
+  </p>
+  <div class="cards-grid">
+    <div class="card reveal">
+      <div class="card-icon">📖</div>
+      <h3>Your Story is Worth Telling</h3>
+      <p>The life you have lived, the things you have survived and celebrated — they deserve to be on paper. Keep writing them down. The world is better for it.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">✍🏾</div>
+      <h3>Writer's Block is Not the End</h3>
+      <p>Every great writer hits a wall. You are not losing your gift when the words don't come — you are just resting. Trust the process, Dineo. It always comes back.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🌟</div>
+      <h3>Your Next Chapter Will Be Great</h3>
+      <p>Not because things are always perfect — but because you have the courage to keep going. And I will be your biggest reader, always and first.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ STRESS SECTION ══════════ -->
+<section>
+  <p class="section-label reveal">To the One Who Carries Too Much</p>
+  <h2 class="section-title reveal">Baby, put <em>some of it down.</em></h2>
+  <div class="stress-note reveal">
+    <h3>🍃 For When the Stress Gets Loud</h3>
+    <p>
+      I know you, Dineo. I know you carry things — big things, small things, 
+      things that aren't even yours to carry. I have watched how your mind works, 
+      how you think about everything and everyone before you think about yourself.
+      And while that is one of the most beautiful things about you — it can also 
+      wear you down.
+    </p>
+  </div>
+  <p class="body reveal">
+    So I want to remind you, gently, every time it gets too heavy: 
+    breathe. Drink water. Step outside for a minute. 
+    You cannot pour from an empty cup, my love, and your cup matters too. 
+    You are allowed to rest. You are allowed to not have everything figured out. 
+    You are allowed to just be — without performing, without producing, 
+    without proving anything to anyone.
+  </p>
+  <p class="body reveal">
+    And when the stress creeps in at 2am and your mind won't stop — 
+    I am here. Call me. Text me. You do not carry this alone. 
+    That is what we do. We talk. We show up for each other. 
+    Even across the distance — I show up.
+  </p>
+  <div class="quote-block reveal">
+    <p>
+      "The pressure you put on yourself sometimes... it comes from how much 
+      you love what you do. I see that. I respect it. 
+      But please remember: you are more than what you produce."
+      <span class="quote-attr">— Koketso, meaning every word</span>
+    </p>
+  </div>
+</section>
+
+<!-- ══════════ PROMISES ══════════ -->
+<div class="promises-section">
+  <div style="max-width:700px; margin:0 auto; position:relative; z-index:1;">
+    <p class="section-label reveal">My Promises to You</p>
+    <h2 class="section-title reveal">What I am <em>committing to.</em></h2>
+    <ul class="promise-list">
+      <li class="reveal">
+        <span class="promise-num">01</span>
+        I will never stop choosing you — not because I have to, but because 
+        choosing you is the easiest decision I make every single day.
+      </li>
+      <li class="reveal">
+        <span class="promise-num">02</span>
+        I will communicate. Even when it is hard. Especially when it is hard. 
+        Because you deserve honesty more than you deserve comfortable silence.
+      </li>
+      <li class="reveal">
+        <span class="promise-num">03</span>
+        I will work on my insecurities. Not to be perfect — but because you deserve 
+        a version of me that trusts this love as much as I feel it.
+      </li>
+      <li class="reveal">
+        <span class="promise-num">04</span>
+        I will be your biggest supporter — in your writing, your dreams, 
+        your hard days, and your good ones. I will be in your corner. Always.
+      </li>
+      <li class="reveal">
+        <span class="promise-num">05</span>
+        I will fight for this distance to close. It is not forever. 
+        We are working toward the same place — toward a table where we both sit, 
+        together, in the same room.
+      </li>
+      <li class="reveal">
+        <span class="promise-num">06</span>
+        I will remind you, every day, that you are enough. 
+        As you are. Right now. Not a future version — you, today.
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════ DISTANCE SECTION ══════════ -->
+<section class="distance-section">
+  <p class="section-label reveal">On the Distance</p>
+  <h2 class="section-title reveal">Far apart, <em>never apart.</em></h2>
+  <div class="distance-visual reveal">
+    <span class="d-name">Koketso</span>
+    <div class="d-line"></div>
+    <span class="d-heart">♡</span>
+    <div class="d-line"></div>
+    <span class="d-name">Dineo</span>
+  </div>
+  <p class="body reveal">
+    Distance is real. It aches. It is the version of love that requires the most 
+    trust, the most patience, and the most creativity. But Dineo — we have all of 
+    those things. We always have something to talk about. We reach for each other 
+    even when we cannot reach physically.
+  </p>
+  <p class="body reveal">
+    And here is the thing about distance that not everyone understands: 
+    it does not weaken love. It filters it. It removes everything casual and shallow, 
+    and what remains is the real thing. What remains between us — is the real thing.
+  </p>
+</section>
+
+<!-- ══════════ SETSWANA SECTION ══════════ -->
+<div class="setswana-section">
+  <div class="setswana-word reveal">Ke a go rata</div>
+  <p class="setswana-meaning reveal">I love you </p>
+  <div class="setswana-phrases">
+    <div class="stw-phrase reveal">
+      "O lesedi laka."
+      <small>You are my light.</small>
+    </div>
+   
+    <div class="stw-phrase reveal">
+      "O dutse kagare ga pelo yaka."
+      <small>You live inside my heart.</small>
+    </div>
+    <div class="stw-phrase reveal">
+      "ke thabela gore o waka."
+      <small>I am grateful that you are mine.</small>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CLOSING ══════════ -->
+<section class="closing-section">
+  <p class="section-label reveal">And Finally…</p>
+  <h2 class="section-title reveal">You were my <em>first crush.</em><br>And this time, I am not letting go.</h2>
+  <p class="body reveal">
+    Primary school Koketso had a crush on you and did not fully understand 
+    what that feeling was. But I understand it now. It was the beginning 
+    of something that the universe had already decided on — something that 
+    needed time, and growing up, and living, before it could fully bloom.
+  </p>
+  <p class="body reveal">
+    We have bloomed, Dineo. This is us. In full colour. 
+    Imperfect and beautiful and deeply, truly in love.
+  </p>
+  <p class="body reveal">
+    So — is it really happening? Yes, my love. It really is. 
+    And it is only getting better from here.
+  </p>
+  <div class="divider reveal" style="margin: 48px auto;">
+    <div class="divider-line"></div>
+    <div class="divider-icon">♡</div>
+    <div class="divider-line"></div>
+  </div>
+  <p class="closing-signature reveal">With everything I have,<br>Koketso</p>
+  <p class="closing-date reveal">Forever & always — ke a go rata</p>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  Made with <span>♡</span> by Koketso — for the only Dineo in my world.
+</footer>
+
+<script>
+  // ── Generate petals ──
+  const container = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.width = (8 + Math.random() * 10) + 'px';
+    p.style.height = (12 + Math.random() * 14) + 'px';
+    p.style.opacity = 0;
+    container.appendChild(p);
+  }
+
+  // ── Scroll reveal ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, idx) => {
+      if (e.isIntersecting) {
+        const delay = Array.from(e.target.parentElement?.querySelectorAll('.reveal') || [])
+          .indexOf(e.target);
+        setTimeout(() => e.target.classList.add('visible'), Math.min(delay * 80, 300));
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
